@@ -12,9 +12,9 @@ app = Flask(__name__)
 def index():
     return render_template("index.html")
 def fetch_binance_klines(symbol, interval, limit=40, end_ms=None):
-    if symbol.endswith(".P"):
-        clean_symbol = symbol[:-2]
-        base_url = "https://fapi." + "binance.com" + "/fapi/v1/klines"
+    clean_symbol = symbol[:-2] if symbol.endswith(".P") else symbol
+    base_url = "https://data-api." + "binance.vision" + "/api/v3/klines"
+    url = f"{base_url}?symbol={clean_symbol}&interval={interval}&limit={limit}"
     else:
         clean_symbol = symbol
         base_url = "https://api." + "binance.com" + "/api/v3/klines"
