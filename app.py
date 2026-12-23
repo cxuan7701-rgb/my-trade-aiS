@@ -80,12 +80,20 @@ def check_market():
         
         【本次補充問題】：{rule if rule else "請完整評估各時區結構與進出場機會。"}
         
-        【輸出規範】：
+        【        【輸出規範】：
         1. 只有完全符合策略且預估盈虧比 >= {min_rr} 時，alert 才為 true 並給出具體價位；否則 alert 為 false，direction 為 "WAIT"。
-        2. 同時找出圖表上最關鍵的「大時區 PDA 關鍵價位（key_level，用來在圖表上動態標示觀察線）」。
-        3. 嚴格回傳純 JSON，不要加 Markdown：
-        {{"alert": true或false, "direction": "LONG或SHORT或WAIT", "pair": "4H - 15M 或 1H - 5M", "key_level": 關鍵PDA價位數字或0, "entry": 進場數字或0, "sl": 止損數字或0, "tp": 止盈數字或0, "rr": "例如1:2", "message": "簡短一句話總結（40字內）", "report": "完整每日偏見報告（包含：📌方向、📌時區組合、📌理由(Candle Bias)、📌進場訊號劇本、📌目標TP1/TP2/TP3、📌止損與實體K棒失效條件）"}}
+        2. 找出圖表上最關鍵的大時區 PDA 關鍵價位（key_level，用來在圖表上畫觀察線）。
+        3. report 欄位必須嚴格模仿以下老師群組早報的排版與換行（用 \\n 換行，不要加任何 📌 符號）：
+【{symbol.replace('USDT.P','').replace('USDT','')}】
+今日偏見：多（或空 / 震盪觀望）
+操作建議：
+目前{symbol.replace('USDT.P','').replace('USDT','')}屬於（多頭/空頭）結構，可以等待回踩（具體價格）的（OB/FVG）以後進入小時間觀察進場模型，進場（做多/做空）。（若已觸發進場訊號，請在此處直接寫出：目前小時間已給出進場模型，建議進場：XXX、止損：XXX、止盈：XXX）
+最後提醒您，（4H/H1）負責判斷大方向，（15M/M5）負責尋找進場點。
+不要因為價格碰到關鍵位置就急著進場，一定要等待小時間給出進場模型，再執行交易。
+        4. 嚴格回傳純 JSON，不要加 Markdown：
+        {{"alert": true或false, "direction": "LONG或SHORT或WAIT", "pair": "4H - 15M 或 1H - 5M", "key_level": 關鍵PDA價位數字或0, "entry": 進場數字或0, "sl": 止損數字或0, "tp": 止盈數字或0, "rr": "例如1:2", "message": "簡短一句話總結（35字內）", "report": "照上述【早報】格式生成的完整換行文字"}}
         """
+
 
         contents = [prompt]
         if chart_image.startswith("data:image/"):
