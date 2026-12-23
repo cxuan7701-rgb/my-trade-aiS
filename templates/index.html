@@ -30,7 +30,7 @@
         .tf-btn { width: auto; margin: 0; padding: 6px 10px; background: transparent; color: #d1d4dc; border: none; border-radius: 5px; font-size: 14px; font-weight: 500; cursor: pointer; }
         .tf-btn:hover { background: #2a2e39; color: #ffffff; }
         .tf-btn.active { background: #2a2e39; color: #2962ff; font-weight: bold; }
-        .chart-wrapper { position: relative; width: 100%; height: 500px; }
+        .chart-wrapper { position: relative; width: 100%; height: 480px; }
         #chart { width: 100%; height: 100%; }
         .chart-legend { position: absolute; top: 10px; left: 12px; z-index: 10; pointer-events: none; font-size: 15px; font-weight: bold; color: rgba(209, 212, 220, 0.9); background: rgba(30, 34, 45, 0.7); padding: 4px 10px; border-radius: 6px; }
         .reset-a-btn { position: absolute; bottom: 2px; right: 16px; z-index: 15; width: 22px; height: 22px; margin: 0; padding: 0; background: rgba(42, 46, 57, 0.9); color: #d1d4dc; border: 1px solid #363a45; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -38,19 +38,23 @@
         .row { display: flex; gap: 12px; flex-wrap: wrap; }
         .row > div { flex: 1; min-width: 140px; }
         input, select, textarea, .action-btn { width: 100%; margin: 6px 0 14px; padding: 10px; border-radius: 6px; border: 1px solid #363a45; background: #2a2e39; color: white; box-sizing: border-box; font-size: 15px; }
-        .action-btn { background: #2962ff; border: none; font-weight: bold; cursor: pointer; }
+        .action-btn { background: #2962ff; border: none; font-weight: bold; cursor: pointer; white-space: nowrap; }
         .action-btn:hover { background: #1e53e5; }
         .btn-replay { background: #7b1fa2; }
         .btn-replay:hover { background: #6a1b9a; }
         .status { padding: 14px; border-radius: 6px; background: #2a2e39; font-weight: bold; line-height: 1.6; white-space: pre-wrap; }
+        .ai-live-box { margin-top: 14px; padding: 14px; border-radius: 8px; background: #131722; border: 1px solid #2b2b43; }
+        .ai-live-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #2962ff; font-weight: bold; margin-bottom: 8px; }
+        .ai-typewriter { font-size: 14px; line-height: 1.65; white-space: pre-wrap; color: #d1d4dc; min-height: 44px; }
         .replay-box { border-top: 1px dashed #363a45; padding-top: 14px; margin-top: 8px; }
-        .chk-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 16px; cursor: pointer; }
+        .chk-row { display: flex; align-items: center; gap: 8px; margin: 6px 0 12px; cursor: pointer; }
         .chk-row input { width: auto; margin: 0; }
         ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
         ::view-transition-new(root) { z-index: 9999; }
         body.light-mode { background: #f0f3fa; color: #131722; }
         body.light-mode .card, body.light-mode .modal-box { background: #ffffff; border: 1px solid #e0e3eb; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-        body.light-mode .menu-btn, body.light-mode input, body.light-mode select, body.light-mode textarea, body.light-mode .status { background: #f8f9fd; color: #131722; border-color: #d1d4dc; }
+        body.light-mode .menu-btn, body.light-mode input, body.light-mode select, body.light-mode textarea, body.light-mode .status, body.light-mode .ai-live-box { background: #f8f9fd; color: #131722; border-color: #d1d4dc; }
+        body.light-mode .ai-typewriter { color: #131722; }
         body.light-mode .tf-bar, body.light-mode .replay-box, body.light-mode .modal-header { border-color: #e0e3eb; }
         body.light-mode .tf-btn { color: #5d606b; }
         body.light-mode .tf-btn:hover, body.light-mode .tf-btn.active { background: #e8ecf5; color: #2962ff; }
@@ -76,14 +80,8 @@
                 <button type="button" class="close-btn" onclick="toggleSettings(false)">✕</button>
             </div>
             <div class="row">
-                <div>
-                    <label>1. Gemini API Key（僅存於本地瀏覽器）：</label>
-                    <input type="password" id="geminiKey" placeholder="貼上 AIzaSy... 開頭的 Key">
-                </div>
-                <div>
-                    <label>2. Discord Webhook 網址（手機通知用）：</label>
-                    <input type="password" id="discordUrl" placeholder="貼上 https://discord.com...">
-                </div>
+                <div><label>1. Gemini API Key（僅存於本地瀏覽器）：</label><input type="password" id="geminiKey" placeholder="貼上 AIzaSy... 開頭的 Key"></div>
+                <div><label>2. Discord Webhook 網址（手機通知用）：</label><input type="password" id="discordUrl" placeholder="貼上 https://discord.com..."></div>
             </div>
             <div class="row">
                 <div>
@@ -92,18 +90,16 @@
                         <option value="1.5">1 : 1.5 以上</option>
                         <option value="2.0" selected>1 : 2.0 以上（推薦）</option>
                         <option value="2.5">1 : 2.5 以上</option>
-                        <option value="3.0">1 : 3.0 以上（高盈虧比）</option>
+                        <option value="3.0">1 : 3.0 以上</option>
                     </select>
                 </div>
-                <div style="display:flex; align-items:center; padding-top:16px;">
-                    <label class="chk-row">
-                        <input type="checkbox" id="useHtf" checked>
-                        <span>同時參考 4H 大週期趨勢共振</span>
-                    </label>
+                <div style="display:flex; flex-direction:column; justify-content:center; padding-top:8px;">
+                    <label class="chk-row"><input type="checkbox" id="useHtf" checked><span>AI 自動讀取全時區 (1D + 4H + 1H + 15M + 5M)</span></label>
+                    <label class="chk-row"><input type="checkbox" id="useLiveAnim" checked><span>開啟 AI 動態畫圖推演與打字機報告格子</span></label>
                 </div>
             </div>
-            <label>4. 我的專屬交易策略手冊（把課程心法、進出場步驟、禁忌條件貼在這裡）：</label>
-            <textarea id="strategyText" rows="7" placeholder="範例：&#10;1. 大方向：必須先出現 MSS 結構轉變，且價格位於合適的折價/溢價區。&#10;2. 進場點：價格回踩未回補的 FVG 失衡缺口，並出現止跌/受阻 K 棒訊號。&#10;3. 止損止盈：SL 設在結構高低點外，TP 設在前方流動性高低點。&#10;4. 禁忌：盤整無趨勢時一律觀望，不給點位。"></textarea>
+            <label>4. 我的專屬交易策略手冊（全時段策略與老師課程心法）：</label>
+            <textarea id="strategyText" rows="6" placeholder="1.判斷大時間(4H/1H)方向MSS+/MSS-，等回踩OB或FVG轉小時間(15M/5M，4H搭配15M、1H搭配5M)。&#10;2.小時間產生同向MSS後回踩OB/FVG。&#10;3.再等小時間同向BOS並回踩OB/FVG進場；若中途出現反向MSS則作廢重等一次同向MSS。"></textarea>
             <button type="button" class="action-btn" onclick="saveSettingsModal()">儲存策略與設定並關閉</button>
         </div>
     </div>
@@ -126,7 +122,16 @@
                 <canvas id="zoneCanvas" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:5;"></canvas>
                 <div id="chart"></div>
             </div>
+            <!-- 圖表正下方：AI 動態畫圖推演與打字機解析新格子 -->
+            <div class="ai-live-box" id="aiLiveBox">
+                <div class="ai-live-header">
+                    <span id="aiStepStatus">AI 推演與每日偏見分析面板（待機中）</span>
+                    <span id="aiPairBadge"></span>
+                </div>
+                <div class="ai-typewriter" id="aiTypewriter">點擊右側掃描或復盤後，AI 會在此展示推演過程並逐步在圖表標記關鍵價位...</div>
+            </div>
         </div>
+
         <div class="card control-panel">
             <div class="row">
                 <div>
@@ -138,20 +143,20 @@
                         <option value="SOLUSDT.P">Solana 永續合約</option>
                         <option value="XRPUSDT.P">XRP 永續合約</option>
                         <option value="DOGEUSDT.P">狗狗幣永續合約</option>
-                        <option value="BTCUSDT">比特幣現貨</option>
                     </datalist>
                 </div>
                 <div><label>圖表載入數量：</label>
                     <select id="limit">
-                        <option value="50">50 根</option>
-                        <option value="200" selected>200 根</option>
+                        <option value="200">200 根</option>
                         <option value="500">500 根</option>
-                        <option value="1000">1000 根 (最長)</option>
+                        <option value="1000" selected>1000 根</option>
+                        <option value="3000">3000 根 (長歷史)</option>
+                        <option value="5000">5000 根 (超長復盤)</option>
                     </select>
                 </div>
             </div>
-            <label>本次觀察補充問題（選填，留空則直接套用設定中心策略）：</label>
-            <textarea id="rule" rows="2" placeholder="例如：現在適合進場嗎？請幫我評估進場、止損與止盈點位"></textarea>
+            <label>本次觀察補充問題（選填，留空則套用策略手冊）：</label>
+            <textarea id="rule" rows="2" placeholder="例如：幫我用 4H-15M 或 1H-5M 分析現在的方向與進出場劇本"></textarea>
             <button class="action-btn" onclick="saveAndRun(false)">執行即時策略掃描與進出場評估</button>
             <div class="replay-box">
                 <label>歷史復盤模式（選擇過去的起始時間）：</label>
@@ -163,7 +168,9 @@
             <div class="status" id="statusBox">狀態：等待啟動...</div>
         </div>
     </div>
-        <div class="card" style="margin-top: 6px;">
+
+    <!-- 最下方完整保留：自動連續復盤紀錄區 -->
+    <div class="card" style="margin-top: 6px;">
         <div class="modal-header" style="margin-bottom: 12px;">
             <span>自動連續復盤紀錄（背景依序推演，上方保持最新圖表）</span>
             <label class="chk-row" style="margin:0; font-size:14px; font-weight:normal;">
@@ -184,23 +191,24 @@
                 </select>
             </div>
             <div style="display:flex; gap:8px; align-items:flex-end;">
-                <button type="button" class="action-btn" id="startBatchBtn" onclick="startBatchReplay()">開始自動連續復盤</button>
-                <button type="button" class="action-btn btn-replay" style="width:auto; padding:10px 16px;" onclick="stopBatchReplay()">停止</button>
+                <button type="button" class="action-btn" onclick="startBatchReplay()">開始自動連續復盤</button>
+                <button type="button" class="action-btn btn-replay" style="width:auto; padding:10px 18px;" onclick="stopBatchReplay()">停止</button>
             </div>
         </div>
         <div id="batchProgress" style="font-size:14px; color:#888; margin-bottom:10px;">進度：尚未開始</div>
         <div id="batchLogList" style="max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;"></div>
     </div>
-        
     <script>
-        let chart, candleSeries, currentIsReplay = false, structureLines = [], tradePriceLines = [], totalCandles = 0, latestCandles = [];
+        let chart, candleSeries, currentIsReplay = false, structureLines = [], tradePriceLines = [], totalCandles = 0, latestCandles = [], typewriterTimer = null;
         function toggleSettings(show) { document.getElementById("settingsModal").classList.toggle("open", show); }
         function saveSettingsModal() {
             localStorage.setItem("my_gemini_key", document.getElementById("geminiKey").value);
             localStorage.setItem("my_discord_url", document.getElementById("discordUrl").value);
             localStorage.setItem("my_min_rr", document.getElementById("minRr").value);
             localStorage.setItem("my_use_htf", document.getElementById("useHtf").checked ? "1" : "0");
+            localStorage.setItem("my_use_anim", document.getElementById("useLiveAnim").checked ? "1" : "0");
             localStorage.setItem("my_strategy", document.getElementById("strategyText").value);
+            document.getElementById("aiLiveBox").style.display = document.getElementById("useLiveAnim").checked ? "block" : "none";
             toggleSettings(false);
         }
         function applyThemeColors(isLight) {
@@ -217,27 +225,54 @@
             const x = e.clientX, y = e.clientY, endRadius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
             document.startViewTransition(() => applyThemeColors(isLight)).ready.then(() => { document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] }, { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }); });
         }
-        function drawTradeSetupLines(entry, sl, tp) {
+        function typeWriteText(el, fullText) {
+            if (typewriterTimer) clearInterval(typewriterTimer);
+            el.innerText = ""; let idx = 0;
+            typewriterTimer = setInterval(() => {
+                el.innerText += fullText.slice(idx, idx + 3); idx += 3;
+                if (idx >= fullText.length) clearInterval(typewriterTimer);
+            }, 18);
+        }
+        async function playAiVisualProcess(d) {
+            const useAnim = localStorage.getItem("my_use_anim") !== "0";
+            const liveBox = document.getElementById("aiLiveBox"), stepEl = document.getElementById("aiStepStatus"), badgeEl = document.getElementById("aiPairBadge"), twEl = document.getElementById("aiTypewriter");
+            liveBox.style.display = useAnim ? "block" : "none";
             if (!candleSeries) return;
             tradePriceLines.forEach(l => candleSeries.removePriceLine(l)); tradePriceLines = [];
-            if (entry > 0) tradePriceLines.push(candleSeries.createPriceLine({ price: +entry, color: "#2962ff", lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: "進場 Entry" }));
-            if (sl > 0) tradePriceLines.push(candleSeries.createPriceLine({ price: +sl, color: "#f44336", lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: "止損 SL" }));
-            if (tp > 0) tradePriceLines.push(candleSeries.createPriceLine({ price: +tp, color: "#4caf50", lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: "止盈 TP" }));
+            badgeEl.innerText = d.pair ? `時區組合：${d.pair}` : "";
+            const reportText = d.report || d.message || "";
+
+            if (!useAnim) {
+                if (d.key_level > 0) tradePriceLines.push(candleSeries.createPriceLine({ price: +d.key_level, color: "#ff9800", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "關鍵 PDA" }));
+                if (d.entry > 0) tradePriceLines.push(candleSeries.createPriceLine({ price: +d.entry, color: "#2962ff", lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: "進場 Entry" }));
+                if (d.sl > 0) tradePriceLines.push(candleSeries.createPriceLine({ price: +d.sl, color: "#f44336", lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: "止損 SL" }));
+                if (d.tp > 0) tradePriceLines.push(candleSeries.createPriceLine({ price: +d.tp, color: "#4caf50", lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: "止盈 TP" }));
+                return;
+            }
+            stepEl.innerText = "步驟 1/3：正在圖表標記大時區關鍵 PDA 觀察區...";
+            if (d.key_level > 0) tradePriceLines.push(candleSeries.createPriceLine({ price: +d.key_level, color: "#ff9800", lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: "關鍵 PDA" }));
+            typeWriteText(twEl, reportText);
+            await new Promise(r => setTimeout(r, 650));
+
+            stepEl.innerText = "步驟 2/3：正在驗證小週期 MSS / BOS 結構並計算進場點...";
+            if (d.entry > 0) tradePriceLines.push(candleSeries.createPriceLine({ price: +d.entry, color: "#2962ff", lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: "進場 Entry" }));
+            await new Promise(r => setTimeout(r, 650));
+
+            stepEl.innerText = "步驟 3/3：標記止損 SL 與目標止盈 TP 完成";
+            if (d.sl > 0) tradePriceLines.push(candleSeries.createPriceLine({ price: +d.sl, color: "#f44336", lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: "止損 SL" }));
+            if (d.tp > 0) tradePriceLines.push(candleSeries.createPriceLine({ price: +d.tp, color: "#4caf50", lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: "止盈 TP" }));
         }
-            function captureCombinedChartImage() {
+        function captureCombinedChartImage() {
             try {
                 if (!chart) return "";
                 const baseCanvas = chart.takeScreenshot(), zoneCanvas = document.getElementById("zoneCanvas");
                 const out = document.createElement("canvas");
-                out.width = Math.min(800, baseCanvas.width);
-                out.height = Math.round(baseCanvas.height * (out.width / baseCanvas.width));
-                const ctx = out.getContext("2d");
-                ctx.drawImage(baseCanvas, 0, 0, out.width, out.height);
+                out.width = Math.min(800, baseCanvas.width); out.height = Math.round(baseCanvas.height * (out.width / baseCanvas.width));
+                const ctx = out.getContext("2d"); ctx.drawImage(baseCanvas, 0, 0, out.width, out.height);
                 if (zoneCanvas) ctx.drawImage(zoneCanvas, 0, 0, out.width, out.height);
                 return out.toDataURL("image/jpeg", 0.7);
             } catch (e) { return ""; }
         }
-
         function initChart() {
             const c = document.getElementById("chart");
             if (!c || !window.LightweightCharts) return;
@@ -297,36 +332,45 @@
             try {
                 const u = sym.trim().toUpperCase(), isP = u.endsWith(".P"), cSym = isP ? u.slice(0, -2) : u;
                 const base = isP ? ("https://fapi." + "binance.com" + "/fapi/v1/klines") : ("https://api." + "binance.com" + "/api/v3/klines");
-                let url = `${base}?symbol=${cSym}&interval=${tf}&limit=${limit}`;
-                                if (repVal && !isNaN(new Date(repVal).getTime())) url += `&endTime=${new Date(repVal).getTime()}`;
-                const data = await (await fetch(url)).json();
-                if (Array.isArray(data)) {
-                    latestCandles = data.map(k => ({ time: Math.floor(k[0] / 1000) + 8 * 3600, open: +k[1], high: +k[2], low: +k[3], close: +k[4] }));
+                let target = parseInt(limit, 10) || 1000, curEnd = (repVal && !isNaN(new Date(repVal).getTime())) ? new Date(repVal).getTime() : null, allRaw = [];
+                while (allRaw.length < target) {
+                    const batch = Math.min(1000, target - allRaw.length);
+                    let url = `${base}?symbol=${cSym}&interval=${tf}&limit=${batch}`;
+                    if (curEnd) url += `&endTime=${curEnd}`;
+                    const chunk = await (await fetch(url)).json();
+                    if (!Array.isArray(chunk) || !chunk.length) break;
+                    allRaw = chunk.concat(allRaw); curEnd = chunk[0][0] - 1;
+                    if (chunk.length < batch) break;
+                }
+                if (allRaw.length) {
+                    latestCandles = allRaw.map(k => ({ time: Math.floor(k[0] / 1000) + 8 * 3600, open: +k[1], high: +k[2], low: +k[3], close: +k[4] }));
                     totalCandles = latestCandles.length; if (!chart) initChart();
-                    if (candleSeries) { candleSeries.setData(latestCandles); drawBosAndMss(latestCandles); drawTradeSetupLines(0, 0, 0); resetZoom(); }
+                    if (candleSeries) { candleSeries.setData(latestCandles); drawBosAndMss(latestCandles); tradePriceLines.forEach(l => candleSeries.removePriceLine(l)); tradePriceLines = []; resetZoom(); }
                 }
             } catch (e) { console.error(e); }
         }
         async function selectInterval(val) {
             localStorage.setItem("my_interval", val); highlightTfButton(val);
-            const sym = document.getElementById("symbol").value || "BTCUSDT.P", limit = document.getElementById("limit").value || "200", repVal = currentIsReplay ? document.getElementById("replayTime").value : "";
+            const sym = document.getElementById("symbol").value || "BTCUSDT.P", limit = document.getElementById("limit").value || "1000", repVal = currentIsReplay ? document.getElementById("replayTime").value : "";
             updateLegend(sym, val, currentIsReplay); await fetchChartFast(sym, val, limit, repVal);
             if (localStorage.getItem("my_gemini_key")) runCheck(currentIsReplay, true);
         }
         window.onload = async function() {
             if (localStorage.getItem("my_theme") === "light") applyThemeColors(true);
             if (!chart) initChart();
-            const sym = localStorage.getItem("my_symbol") || "BTCUSDT.P", tf = localStorage.getItem("my_interval") || "15m", limit = localStorage.getItem("my_limit") || "200";
+            const sym = localStorage.getItem("my_symbol") || "BTCUSDT.P", tf = localStorage.getItem("my_interval") || "15m", limit = localStorage.getItem("my_limit") || "1000";
             document.getElementById("symbol").value = sym; document.getElementById("limit").value = limit;
             document.getElementById("geminiKey").value = localStorage.getItem("my_gemini_key") || "";
             document.getElementById("discordUrl").value = localStorage.getItem("my_discord_url") || "";
             document.getElementById("minRr").value = localStorage.getItem("my_min_rr") || "2.0";
             document.getElementById("useHtf").checked = (localStorage.getItem("my_use_htf") !== "0");
+            const animOn = (localStorage.getItem("my_use_anim") !== "0");
+            document.getElementById("useLiveAnim").checked = animOn;
+            document.getElementById("aiLiveBox").style.display = animOn ? "block" : "none";
             document.getElementById("strategyText").value = localStorage.getItem("my_strategy") || "";
             document.getElementById("rule").value = localStorage.getItem("my_alert_rule") || "";
             highlightTfButton(tf); updateLegend(sym, tf, false); await fetchChartFast(sym, tf, limit, "");
             if (localStorage.getItem("my_gemini_key")) runCheck(false, true);
-            else document.getElementById("statusBox").innerText = "狀態：請點擊右上角 ☰ 設定 Gemini Key 與你的交易策略手冊。";
         };
         function saveAndRun(isRep) {
             if (!isRep && "Notification" in window && Notification.permission !== "granted") Notification.requestPermission();
@@ -336,76 +380,55 @@
             runCheck(isRep, false);
         }
         async function runCheck(isRep, skipFast) {
-            currentIsReplay = isRep;
-            const box = document.getElementById("statusBox"), sym = localStorage.getItem("my_symbol") || "BTCUSDT.P", tf = localStorage.getItem("my_interval") || "15m", limit = localStorage.getItem("my_limit") || "200", repVal = isRep ? document.getElementById("replayTime").value : "";
-            if (isRep && !repVal) { box.innerText = "請先選擇要復盤的日期與時間！"; return; }
-            highlightTfButton(tf); updateLegend(sym, tf, isRep);
-            if (!skipFast) await fetchChartFast(sym, tf, limit, repVal);
-            await new Promise(r => setTimeout(r, 120));
-            const imgData = captureCombinedChartImage();
-            box.innerText = isRep ? "圖表已跳轉！背景正在將圖表截圖與策略手冊傳給 Gemini 復盤..." : "圖表已更新！背景正在將圖表截圖與策略手冊傳給 Gemini 評估進出場點位...";
-            const r = await (await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ symbol: sym, interval: tf, limit, gemini_key: localStorage.getItem("my_gemini_key"), discord_url: localStorage.getItem("my_discord_url"), min_rr: localStorage.getItem("my_min_rr") || "2.0", use_htf: localStorage.getItem("my_use_htf") !== "0", strategy: localStorage.getItem("my_strategy") || "", rule: localStorage.getItem("my_alert_rule") || "", replay_time: repVal, chart_image: imgData }) })).json();
-            if (r.status === "ok") {
-                const d = r.data; drawTradeSetupLines(d.entry, d.sl, d.tp);
-                const planText = d.alert ? `\n方向：${d.direction === "LONG" ? "做多 LONG" : "做空 SHORT"}（RR ${d.rr}）\n進場 Entry：${d.entry}\n止損 SL：${d.sl}\n止盈 TP：${d.tp}\n` : "\n方向：觀望 WAIT（尚未達標）\n";
-                box.innerText = `${r.is_replay ? "【歷史復盤結果】" : "【AI 策略評估結果】"}${planText}理由：${d.message}`;
-                if (!r.is_replay && d.alert && "Notification" in window && Notification.permission === "granted") new Notification("AI 策略進場訊號", { body: `${sym} ${d.direction} @ ${d.entry}` });
-            } else box.innerText = r.message;
+            const box = document.getElementById("statusBox");
+            try {
+                currentIsReplay = isRep;
+                const sym = localStorage.getItem("my_symbol") || "BTCUSDT.P", tf = localStorage.getItem("my_interval") || "15m", limit = localStorage.getItem("my_limit") || "1000", repVal = isRep ? document.getElementById("replayTime").value : "";
+                if (isRep && !repVal) { box.innerText = "請先選擇要復盤的日期與時間！"; return; }
+                highlightTfButton(tf); updateLegend(sym, tf, isRep);
+                if (!skipFast) await fetchChartFast(sym, tf, limit, repVal);
+                await new Promise(r => setTimeout(r, 120));
+                const imgData = captureCombinedChartImage();
+                box.innerText = isRep ? "正在將全時區歷史數據與圖表傳給 Gemini 復盤..." : "正在讀取 1D/4H/1H/15M/5M 全時區進行策略評估...";
+                document.getElementById("aiStepStatus").innerText = "AI 正在掃描各時區結構與尋找 PDA 關鍵區域...";
+                const r = await (await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ symbol: sym, interval: tf, limit, gemini_key: localStorage.getItem("my_gemini_key"), discord_url: localStorage.getItem("my_discord_url"), min_rr: localStorage.getItem("my_min_rr") || "2.0", use_htf: localStorage.getItem("my_use_htf") !== "0", strategy: localStorage.getItem("my_strategy") || "", rule: localStorage.getItem("my_alert_rule") || "", replay_time: repVal, chart_image: imgData }) })).json();
+                if (r.status === "ok") {
+                    const d = r.data; await playAiVisualProcess(d);
+                    const planText = d.alert ? `\n方向：${d.direction === "LONG" ? "做多 LONG" : "做空 SHORT"}（${d.pair || ""} | RR ${d.rr}）\n進場 Entry：${d.entry}\n止損 SL：${d.sl}\n止盈 TP：${d.tp}\n` : `\n方向：觀望 WAIT（${d.pair || "全時區掃描"}）\n`;
+                    box.innerText = `${r.is_replay ? "【歷史復盤結果】" : "【AI 策略評估結果】"}${planText}摘要：${d.message}`;
+                } else box.innerText = r.message;
+            } catch (err) { box.innerText = "執行錯誤：" + err.message; }
         }
-                let batchRunning = false;
+        let batchRunning = false;
         function stopBatchReplay() { batchRunning = false; document.getElementById("batchProgress").innerText = "進度：已手動停止復盤。"; }
-        function formatLocalIso(ms) {
-            const d = new Date(ms + 8 * 3600 * 1000);
-            return d.toISOString().slice(0, 16);
-        }
+        function formatLocalIso(ms) { return new Date(ms + 8 * 3600 * 1000).toISOString().slice(0, 16); }
         async function startBatchReplay() {
-            const startStr = document.getElementById("batchStart").value, endStr = document.getElementById("batchEnd").value;
-            const stepMin = parseInt(document.getElementById("batchStep").value, 10);
-            const prog = document.getElementById("batchProgress"), list = document.getElementById("batchLogList");
-            if (!startStr || !endStr) { prog.innerText = "⚠️ 請先選擇「復盤起始時間」與「復盤結束時間」！"; return; }
+            const startStr = document.getElementById("batchStart").value, endStr = document.getElementById("batchEnd").value, stepMin = parseInt(document.getElementById("batchStep").value, 10), prog = document.getElementById("batchProgress"), list = document.getElementById("batchLogList");
+            if (!startStr || !endStr) { prog.innerText = "請先選擇「復盤起始時間」與「復盤結束時間」！"; return; }
             let curMs = new Date(startStr).getTime(), endMs = new Date(endStr).getTime();
-            if (curMs >= endMs) { prog.innerText = "⚠️ 起始時間必須早於結束時間！"; return; }
-
+            if (curMs >= endMs) { prog.innerText = "起始時間必須早於結束時間！"; return; }
             batchRunning = true; list.innerHTML = "";
-            const sym = document.getElementById("symbol").value || "BTCUSDT.P", tf = localStorage.getItem("my_interval") || "15m";
-            let count = 0;
-
+            const sym = document.getElementById("symbol").value || "BTCUSDT.P", tf = localStorage.getItem("my_interval") || "15m"; let count = 0;
             while (batchRunning && curMs <= endMs) {
-                count++;
-                const timeStr = formatLocalIso(curMs), displayTime = timeStr.replace("T", " ");
-                prog.innerText = `⏳ 正在自動復盤第 ${count} 筆（時間點：${displayTime}），上方維持最新圖表...`;
-
+                count++; const timeStr = formatLocalIso(curMs), displayTime = timeStr.replace("T", " ");
+                prog.innerText = `正在自動復盤第 ${count} 筆（時間點：${displayTime}），上方維持最新圖表...`;
                 try {
-                    const res = await fetch("/api/check", {
-                        method: "POST", headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            symbol: sym, interval: tf, limit: 200,
-                            gemini_key: localStorage.getItem("my_gemini_key"), discord_url: "",
-                            min_rr: localStorage.getItem("my_min_rr") || "2.0", use_htf: localStorage.getItem("my_use_htf") !== "0",
-                            strategy: localStorage.getItem("my_strategy") || "", rule: localStorage.getItem("my_alert_rule") || "",
-                            replay_time: timeStr, chart_image: ""
-                        })
-                    });
-                    const r = await res.json();
+                    const r = await (await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ symbol: sym, interval: tf, limit: 200, gemini_key: localStorage.getItem("my_gemini_key"), discord_url: "", min_rr: localStorage.getItem("my_min_rr") || "2.0", use_htf: localStorage.getItem("my_use_htf") !== "0", strategy: localStorage.getItem("my_strategy") || "", rule: localStorage.getItem("my_alert_rule") || "", replay_time: timeStr, chart_image: "" }) })).json();
                     if (r.status === "ok") {
                         const d = r.data, onlySig = document.getElementById("onlySignalsChk").checked;
                         if (!onlySig || d.alert) {
-                            const item = document.createElement("div");
-                            item.className = "status";
+                            const item = document.createElement("div"); item.className = "status";
                             item.style.borderLeft = d.alert ? (d.direction === "LONG" ? "4px solid #4caf50" : "4px solid #f44336") : "4px solid #555";
-                            const head = d.alert ? `🚨 【${displayTime}】${d.direction === "LONG" ? "做多 LONG" : "做空 SHORT"} | 進場: ${d.entry} | 止損: ${d.sl} | 止盈: ${d.tp} (${d.rr})` : `⏸️ 【${displayTime}】觀望 WAIT`;
-                            item.innerText = `${head}\n理由：${d.message}`;
-                            list.prepend(item);
+                            const head = d.alert ? `【${displayTime}】${d.direction === "LONG" ? "做多 LONG" : "做空 SHORT"} | 進場: ${d.entry} | 止損: ${d.sl} | 止盈: ${d.tp} (${d.rr})` : `【${displayTime}】觀望 WAIT`;
+                            item.innerText = `${head}\n${d.report || d.message}`; list.prepend(item);
                         }
                     }
                 } catch (e) { console.error(e); }
-
                 curMs += stepMin * 60 * 1000;
                 if (batchRunning && curMs <= endMs) await new Promise(r => setTimeout(r, 4000));
             }
-            if (batchRunning) { batchRunning = false; prog.innerText = `✅ 自動連續復盤完成！共掃描 ${count} 個時間點。`; }
+            if (batchRunning) { batchRunning = false; prog.innerText = `自動連續復盤完成！共掃描 ${count} 個時間點。`; }
         }
-
     </script>
 </body>
 </html>
