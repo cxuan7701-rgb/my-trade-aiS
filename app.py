@@ -11,13 +11,10 @@ app = Flask(__name__)
 @app.route("/")
 def index():
     return render_template("index.html")
+
 def fetch_binance_klines(symbol, interval, limit=40, end_ms=None):
     clean_symbol = symbol[:-2] if symbol.endswith(".P") else symbol
     base_url = "https://data-api." + "binance.vision" + "/api/v3/klines"
-    url = f"{base_url}?symbol={clean_symbol}&interval={interval}&limit={limit}"
-    else:
-        clean_symbol = symbol
-        base_url = "https://api." + "binance.com" + "/api/v3/klines"
     url = f"{base_url}?symbol={clean_symbol}&interval={interval}&limit={limit}"
     if end_ms:
         url += f"&endTime={end_ms}"
@@ -44,8 +41,10 @@ def check_market():
     interval = data.get("interval", "15m").strip()
     replay_time = data.get("replay_time", "").strip()
     chart_image = data.get("chart_image", "").strip()
+
     if not gemini_key:
         return jsonify({"status": "skip", "message": "請先點擊右上角 ☰ 填寫你的 Gemini API Key"})
+
     try:
         is_replay = bool(replay_time)
         end_ms = None
@@ -60,7 +59,7 @@ def check_market():
             k_1h = fetch_binance_klines(symbol, "1h", limit=25, end_ms=end_ms)
             k_5m = fetch_binance_klines(symbol, "5m", limit=25, end_ms=end_ms)
             k_1m = fetch_binance_klines(symbol, "1m", limit=20, end_ms=end_ms)
-            mtf_text = f"\n- 1H大方向歷史數據：{json.dumps(k_1h)}\n- 5m結構歷史數據：{json.dumps(k_5m)}\n- 1m進場觸發歷史數據：{json.dumps(k_1m)}"
+            mtf_text = f"\n- 1H大方向數據：{json.dumps(k_1h)}\n- 5m結構數據：{json.dumps(k_5m)}\n- 1m進場觸發數據：{json.dumps(k_1m)}"
 
         client = genai.Client(api_key=gemini_key)
         prompt = f"""
