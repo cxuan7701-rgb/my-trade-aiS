@@ -12,7 +12,7 @@ app = Flask(__name__)
 def index():
     return render_template("index.html")
 
-def fetch_binance_klines(symbol, interval, limit=40, end_ms=None):
+def fetch_binance_klines(symbol, interval, limit=30, end_ms=None):
     clean_symbol = symbol[:-2] if symbol.endswith(".P") else symbol
     base_url = "https://data-api." + "binance.vision" + "/api/v3/klines"
     url = f"{base_url}?symbol={clean_symbol}&interval={interval}&limit={limit}"
@@ -53,29 +53,38 @@ def check_market():
             dt = datetime.strptime(replay_time, "%Y-%m-%dT%H:%M").replace(tzinfo=tw_tz)
             end_ms = int(dt.timestamp() * 1000)
 
-        cur_klines = fetch_binance_klines(symbol, interval, limit=40, end_ms=end_ms)
+        cur_klines = fetch_binance_klines(symbol, interval, limit=35, end_ms=end_ms)
         mtf_text = ""
         if use_htf:
+            k_1d = fetch_binance_klines(symbol, "1d", limit=10, end_ms=end_ms)
+            k_4h = fetch_binance_klines(symbol, "4h", limit=20, end_ms=end_ms)
             k_1h = fetch_binance_klines(symbol, "1h", limit=25, end_ms=end_ms)
+            k_15m = fetch_binance_klines(symbol, "15m", limit=25, end_ms=end_ms)
             k_5m = fetch_binance_klines(symbol, "5m", limit=25, end_ms=end_ms)
-            k_1m = fetch_binance_klines(symbol, "1m", limit=20, end_ms=end_ms)
-            mtf_text = f"\n- 1H大方向數據：{json.dumps(k_1h)}\n- 5m結構數據：{json.dumps(k_5m)}\n- 1m進場觸發數據：{json.dumps(k_1m)}"
+            mtf_text = (
+                f"\n- 日線 1D 數據：{json.dumps(k_1d)}"
+                f"\n- 4H 大結構數據：{json.dumps(k_4h)}"
+                f"\n- 1H 結構數據：{json.dumps(k_1h)}"
+                f"\n- 15M 結構數據：{json.dumps(k_15m)}"
+                f"\n- 5M 結構數據：{json.dumps(k_5m)}"
+            )
 
         client = genai.Client(api_key=gemini_key)
         prompt = f"""
-        你是嚴格執行 SMC 三時區策略的交易分析師。請結合圖表截圖與以下數據判斷：
-        - 交易對：{symbol}（圖表週期：{interval}，最新收盤價：{cur_klines[-1]['c']}）
-        - 目前圖表週期K棒：{json.dumps(cur_klines[-25:])}{mtf_text}
+        你是嚴格執行全時段 SMC 策略（4H搭配15M、1H搭配5M）的專業交易分析師。請同時檢視圖表截圖與以下全時區數據，自己從大時區看到小時區進行判斷：
+        - 交易對：{symbol}（目前圖表週期：{interval}，最新收盤價：{cur_klines[-1]['c']}）
+        - 目前圖表K棒：{json.dumps(cur_klines[-25:])}{mtf_text}
         
-        【核心交易策略手冊】：
-        {strategy if strategy else "1H找MSS與PDA -> 5m同向MSS與PDA -> 1m同向MSS或5m BOS回踩進場。"}
+        【全時段策略與手冊】：
+        {strategy if strategy else "1.判斷大時間(4H/1H)方向MSS+/MSS-，等回踩OB或FVG轉小時間(15M/5M，4H配15M、1H配5M)。2.小時間產生同向MSS後回踩OB/FVG。3.再等小時間同向BOS並回踩OB/FVG進場；若中途出現反向MSS則作廢重等一次同向MSS與回踩。"}
         
-        【本次補充問題】：{rule if rule else "評估目前是否符合策略進場條件。"}
+        【本次補充問題】：{rule if rule else "請完整評估各時區結構與進出場機會。"}
         
-        【規則】：
-        1. 只有完全符合策略且預估盈虧比 >= {min_rr} 時，alert 才設為 true 並給出具體價位；否則 alert 為 false，direction 為 "WAIT"，價位填 0。
-        2. 嚴格只回傳純 JSON，不要加 Markdown 標記：
-        {{"alert": true或false, "direction": "LONG或SHORT或WAIT", "entry": 數字或0, "sl": 數字或0, "tp": 數字或0, "rr": "例如1:2", "message": "繁體中文簡潔說明目前處於策略哪一步驟與理由（80字內）"}}
+        【輸出規範】：
+        1. 只有完全符合策略且預估盈虧比 >= {min_rr} 時，alert 才為 true 並給出具體價位；否則 alert 為 false，direction 為 "WAIT"。
+        2. 同時找出圖表上最關鍵的「大時區 PDA 關鍵價位（key_level，用來在圖表上動態標示觀察線）」。
+        3. 嚴格回傳純 JSON，不要加 Markdown：
+        {{"alert": true或false, "direction": "LONG或SHORT或WAIT", "pair": "4H - 15M 或 1H - 5M", "key_level": 關鍵PDA價位數字或0, "entry": 進場數字或0, "sl": 止損數字或0, "tp": 止盈數字或0, "rr": "例如1:2", "message": "簡短一句話總結（40字內）", "report": "完整每日偏見報告（包含：📌方向、📌時區組合、📌理由(Candle Bias)、📌進場訊號劇本、📌目標TP1/TP2/TP3、📌止損與實體K棒失效條件）"}}
         """
 
         contents = [prompt]
@@ -94,7 +103,7 @@ def check_market():
 
         if not is_replay and ai_result.get("alert") and discord_url:
             dir_zh = "做多 LONG" if ai_result.get("direction") == "LONG" else "做空 SHORT"
-            dc_msg = f"🚨 **【{symbol} AI 策略進場訊號】**\n方向：**{dir_zh}**（RR {ai_result.get('rr', '-')}）\n🔵 進場 Entry：`{ai_result.get('entry')}`\n🔴 止損 SL：`{ai_result.get('sl')}`\n🟢 止盈 TP：`{ai_result.get('tp')}`\n💬 理由：{ai_result.get('message')}"
+            dc_msg = f"🚨 **【{symbol} AI 策略進場訊號】**\n方向：**{dir_zh}**（{ai_result.get('pair', '')} | RR {ai_result.get('rr', '-')}）\n🔵 進場：`{ai_result.get('entry')}` | 🔴 止損：`{ai_result.get('sl')}` | 🟢 止盈：`{ai_result.get('tp')}`\n{ai_result.get('report', ai_result.get('message'))}"
             requests.post(discord_url, json={"content": dc_msg}, timeout=5)
 
         return jsonify({"status": "ok", "is_replay": is_replay, "data": ai_result})
